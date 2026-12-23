@@ -1,0 +1,101 @@
+﻿id;nom;prenom;naissance;examen;urgence
+TEST001;Belkacem;Lina;19/01/1969;Thorax face;
+TEST002;Kaddour;Karim;01/07/1946;Main droite;
+TEST003;Mansouri;Amina;13/04/1992;Thorax face;
+TEST004;Amrani;Meriem;17/09/1947;Genou droit;
+TEST005;Bouziane;Meriem;04/08/1961;Thorax face;
+TEST006;Khelifi;Fatima;07/03/2014;ASP;
+TEST007;Brahimi;Amine;20/07/1945;Bassin;
+TEST008;Kaddour;Sofiane;06/03/1944;Rachis lombaire;
+TEST009;Belkacem;Karim;08/08/1977;ASP;
+TEST010;Kaddour;Nadia;04/09/1967;Genou droit;oui
+TEST011;Meziane;Samir;05/03/1992;Genou droit;
+TEST012;Bouziane;Amine;20/02/1989;ASP;
+TEST013;Taleb;Meriem;23/06/1958;Main droite;
+TEST014;Guendouz;Samir;08/10/1981;Rachis lombaire;
+TEST015;Haddad;Fatima;15/04/1962;Genou droit;
+TEST016;Cherif;Houria;14/07/1991;Main droite;
+TEST017;Guendouz;Imene;10/06/2005;ASP;
+TEST018;Khelifi;Meriem;26/07/1946;Genou gauche;
+TEST019;Boudjema;Sofiane;04/12/2007;Crane;
+TEST020;Mansouri;Yacine;31/10/1977;Epaule droite;oui
+TEST021;Boudjema;Rachid;29/05/1991;Main droite;
+TEST022;Taleb;Walid;28/04/1993;Genou droit;
+TEST023;Bouziane;Sarah;11/05/2015;Crane;
+TEST024;Bouziane;Amine;14/07/2002;Rachis lombaire;
+TEST025;Guendouz;Imene;21/01/1998;Cheville gauche;
+TEST026;Ziani;Mohamed;31/07/2019;Crane;
+TEST027;Haddad;Karim;21/11/1971;Crane;
+TEST028;Meziane;Imene;15/04/1945;Genou gauche;
+TEST029;Saidi;Lina;29/03/2006;Cheville gauche;
+TEST030;Taleb;Yacine;06/03/2018;Genou gauche;oui
+TEST031;Brahimi;Sarah;18/04/1980;Genou gauche;
+TEST032;Amrani;Sarah;02/07/2013;Cheville gauche;
+TEST033;Brahimi;Fatima;09/03/1972;Genou gauche;
+TEST034;Haddad;Sofiane;12/06/1947;Bassin;
+TEST035;Saidi;Mohamed;29/01/1999;Crane;
+TEST036;Haddad;Sarah;24/07/2014;Rachis lombaire;
+TEST037;Belkacem;Meriem;14/05/1940;Epaule droite;
+TEST038;Boudjema;Sofiane;15/02/1973;Epaule droite;
+TEST039;Mansouri;Walid;29/05/1995;Epaule droite;
+TEST040;Brahimi;Lina;15/03/1975;Cheville gauche;oui
+TEST041;Taleb;Lina;15/04/1949;Thorax face;
+TEST042;Bouziane;Amina;05/02/1957;Crane;
+TEST043;Khelifi;Rachid;24/07/1954;ASP;
+TEST044;Khelifi;Mohamed;18/09/1944;ASP;
+TEST045;Kaddour;Karim;27/07/1953;Main droite;
+TEST046;Benali;Yacine;22/01/1995;Bassin;
+TEST047;Brahimi;Sofiane;02/02/1995;Rachis lombaire;
+TEST048;Ziani;Houria;02/03/1971;Genou droit;
+TEST049;Taleb;Walid;07/05/1950;Crane;
+TEST050;Cherif;Yacine;29/05/1983;Genou gauche;oui
+TEST051;Boudjema;Sarah;02/03/1949;Crane;
+TEST052;Haddad;Mohamed;11/05/2014;Bassin;
+TEST053;Ziani;Sofiane;23/05/1987;Epaule droite;
+TEST054;Benali;Imene;04/01/2022;Genou droit;
+TEST055;Rahmani;Samir;16/06/2002;Genou gauche;
+TEST056;Saidi;Rachid;29/11/1971;Bassin;
+TEST057;Meziane;Fatima;06/01/1995;Cheville gauche;
+TEST058;Saidi;Amina;18/05/2006;Epaule droite;
+TEST059;Ziani;Mohamed;17/03/1984;Thorax face;
+TEST060;Rahmani;Houria;19/11/2010;Rachis lombaire;oui
+TEST061;Ziani;Walid;16/05/1957;Main droite;
+TEST062;Bouziane;Fatima;17/09/1972;Genou droit;
+TEST063;Taleb;Amina;08/05/1960;Main droite;
+TEST064;Taleb;Mohamed;02/05/1958;Crane;
+TEST065;Ziani;Yacine;26/07/2021;Genou droit;
+TEST066;Brahimi;Amina;14/08/2021;Crane;
+TEST067;Haddad;Meriem;04/10/2019;Main droite;
+TEST068;Brahimi;Walid;13/10/1947;Cheville gauche;
+TEST069;Bouziane;Nadia;09/09/2006;Genou gauche;
+TEST070;Benali;Sofiane;25/05/1951;ASP;oui
+TEST071;Guendouz;Sofiane;06/03/2021;ASP;
+TEST072;Taleb;Samir;24/02/2014;Genou gauche;
+TEST073;Kaddour;Sofiane;22/03/1989;Thorax face;
+TEST074;Khelifi;Sofiane;11/04/1941;Cheville gauche;
+TEST075;Meziane;Amina;17/03/2018;Thorax face;
+TEST076;Meziane;Imene;05/08/1962;Epaule droite;
+TEST077;Boudjema;Sarah;30/07/1961;Epaule droite;
+TEST078;Belkacem;Amine;04/08/1977;Main droite;
+TEST079;Guendouz;Meriem;14/07/2020;Epaule droite;
+TEST080;Kaddour;Sofiane;24/09/1951;Epaule droite;oui
+TEST081;Benali;Walid;20/10/1985;Genou gauche;
+TEST082;Benali;Sofiane;06/08/1994;Genou gauche;
+TEST083;Taleb;Karim;12/09/1952;Epaule droite;
+TEST084;Boudjema;Houria;16/07/1945;Genou droit;
+TEST085;Kaddour;Amine;28/03/2019;Bassin;
+TEST086;Rahmani;Amine;28/02/1957;Genou droit;
+TEST087;Guendouz;Mohamed;19/07/1985;Genou droit;
+TEST088;Boudjema;Amina;07/10/1979;Rachis lombaire;
+TEST089;Sahraoui;Houria;31/07/1980;Epaule droite;
+TEST090;Sahraoui;Sarah;21/03/1962;Epaule droite;oui
+TEST091;Meziane;Walid;03/02/2020;Genou gauche;
+TEST092;Khelifi;Lina;18/05/1977;Crane;
+TEST093;Bouziane;Fatima;07/05/1968;Cheville gauche;
+TEST094;Meziane;Imene;24/07/1946;Genou droit;
+TEST095;Belkacem;Samir;22/06/2020;Genou gauche;
+TEST096;Belkacem;Walid;15/09/1962;Bassin;
+TEST097;Khelifi;Lina;27/12/2006;Crane;
+TEST098;Saidi;Nadia;09/08/1954;Cheville gauche;
+TEST099;Brahimi;Rachid;04/04/1986;Cheville gauche;
+TEST100;Ziani;Rachid;24/07/1957;Genou droit;oui

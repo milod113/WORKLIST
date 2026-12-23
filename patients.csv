@@ -1,0 +1,3 @@
+id;nom;prenom;naissance;examen
+TEST001;PATIENT;Un;01/01/1980;Thorax face
+TEST002;PATIENT;Deux;15/06/1975;Genou droit

@@ -1,0 +1,5 @@
+PySide6
+# Selon la base du dossier médical :
+pymysql            # MySQL / MariaDB
+# psycopg2-binary  # PostgreSQL
+# pyodbc           # SQL Server (avec ODBC Driver 17)

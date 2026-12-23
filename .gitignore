@@ -1,0 +1,13 @@
+# Réglages du poste (serveur, mots de passe) et données patients : ne jamais publier
+config.json
+etat.json
+historique.db*
+liste_*.csv
+*.log
+
+sons/
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
