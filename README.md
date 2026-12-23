@@ -15,6 +15,7 @@ Application de bureau qui affiche, à côté de la console d'imagerie, les patie
 - Mode compact à placer à côté de la console
 - Historique et statistiques des examens
 - Configuration protégée par mot de passe
+- Option : serveur worklist DICOM (C-FIND) pour envoyer la liste directement à la console
 
 ## Installation (Windows)
 
@@ -34,6 +35,32 @@ On peut aussi double-cliquer sur `Lancer.bat`.
 
 ```sql
 SELECT id, nom, prenom, naissance, examen, urgence FROM ma_vue_worklist
+```
+
+## Essai sans base de données (API)
+
+`api_test.py` sert les patients fictifs de `patients_100.csv` :
+
+```
+python api_test.py
+```
+
+Dans Configuration, choisir « API web » avec l'adresse `http://127.0.0.1:8000/api/worklist` et le jeton `test123`.
+
+## Serveur worklist DICOM (option)
+
+Désactivé par défaut. Dans Configuration → DICOM :
+
+1. Activer le serveur et régler l'AE Title, l'adresse IP d'écoute, le port et la modalité.
+2. Enregistrer, puis autoriser l'application dans le pare-feu Windows.
+3. Déclarer dans la console l'AE Title, l'IP et le port affichés sous « À déclarer dans la console ».
+
+La console reçoit les examens non terminés du poste ; les urgences ont la priorité STAT. DICOM n'ayant pas de mot de passe, activer « Accepter uniquement cette console ».
+
+Test depuis un autre poste avec DCMTK :
+
+```
+findscu -W -aet FUJI -aec WORKLIST -k PatientName -k PatientID IP_DU_POSTE 104
 ```
 
 ## Raccourcis
@@ -58,6 +85,8 @@ SELECT id, nom, prenom, naissance, examen, urgence FROM ma_vue_worklist
 | `historique.py` | Historique local (SQLite) |
 | `securite.py` | Mots de passe et chiffrement Windows |
 | `sons.py` | Sons des alertes |
+| `dicom_worklist.py` | Serveur worklist DICOM (option) |
+| `api_test.py` | API de test avec les patients fictifs |
 
 ## Données et sécurité
 

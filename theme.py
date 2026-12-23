@@ -81,6 +81,7 @@ QSlider::handle:horizontal {{ background: {TEXTE}; width: 20px; height: 20px; ma
 """
 
 ICONES = {
+    "dicom": '<rect x="8.5" y="3" width="7" height="5.5" rx="1.2"/><rect x="2.5" y="15.5" width="7" height="5.5" rx="1.2"/><rect x="14.5" y="15.5" width="7" height="5.5" rx="1.2"/><path d="M12 8.5V12M6 15.5V12h12v3.5"/>',
     "attente": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>',
     "urgent": '<path d="M12 4L21 19.5H3z"/><path d="M12 10v4.5M12 17v.1"/>',
     "fait": '<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.6 2.6 4.8-5.2"/>',

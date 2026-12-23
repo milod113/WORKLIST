@@ -30,6 +30,9 @@ DEFAUTS = {
     "bd_mot_de_passe": "",
     "bd_requete": "SELECT id, nom, prenom, naissance, examen FROM ma_vue_worklist", "intervalle": 5, "notifications": True, "son": True, "duree": 10,
     "format_nom": "{nom} {prenom}", "toujours_devant": False,
+    "dicom_actif": False, "dicom_aet": "WORKLIST", "dicom_ip": "0.0.0.0", "dicom_port": "104",
+    "dicom_modalite": "CR", "dicom_caracteres": "ISO_IR 100", "dicom_console_aet": "", "dicom_console_ip": "",
+    "dicom_console_port": "104", "dicom_restreindre": False,
     "colonnes": {c: c for c in CHAMPS},
 }
 

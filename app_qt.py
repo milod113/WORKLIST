@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QFileDi
                                QStackedWidget, QStyle, QStyledItemDelegate, QTableWidget, QTableWidgetItem,
                                QVBoxLayout, QWidget)
 
+import dicom_worklist
 import historique
 import securite
 import sons
@@ -93,8 +94,10 @@ class Fenetre(QWidget):
         self.dernier_succes, self.heure_succes, self.perdue = time.monotonic(), None, False
         self.faits, self.en_cours = self.charger_etat()
         self.filtre = "attente"
+        self.dicom = dicom_worklist.Serveur()
         self.construire()
         self.lu.connect(self.recevoir)
+        self.dicom.demarrer(self.config_app)
         self.minuterie = QTimer(self, singleShot=True, timeout=self.surveiller)
         horloge = QTimer(self, timeout=self.battre)
         horloge.start(1000)
@@ -173,6 +176,8 @@ class Fenetre(QWidget):
         haut.addWidget(self.titre)
         haut.addWidget(self.service)
         haut.addStretch()
+        self.etat_dicom = libelle("", "", False)
+        haut.addWidget(self.etat_dicom)
         haut.addWidget(self.etat)
         haut.addWidget(self.horloge)
         haut.addWidget(self.bouton_mode)
@@ -392,7 +397,19 @@ class Fenetre(QWidget):
             return f"●  Connecté, {pluriel(len(self.patients), 'examen')}, {self.heure_succes}", VERT
         return "●  Connexion en cours", AMBRE
 
+    def closeEvent(self, event):
+        self.dicom.arreter()
+        super().closeEvent(event)
+
     def montrer_etat(self):
+        compact = self.config_app.get("compact", False)
+        actif = self.config_app.get("dicom_actif", False)
+        self.etat_dicom.setVisible(bool(actif and not compact))
+        if actif:
+            erreur = self.dicom.erreur
+            self.etat_dicom.setStyleSheet(f"color: {ROUGE if erreur else DOUX}; font-weight: 600;")
+            self.etat_dicom.setText("DICOM arrêté" if erreur else f"DICOM {self.config_app['dicom_aet']}:{self.config_app['dicom_port']}")
+            self.etat_dicom.setToolTip(erreur or "Serveur worklist DICOM actif")
         message, couleur = self.etat_connexion()
         if self.config_app.get("compact", False):
             message = message.split(",")[0]
@@ -413,9 +430,13 @@ class Fenetre(QWidget):
 
         def lire():
             try:
-                self.lu.emit(generation, base.lire_patients(config), None)
+                resultat = (base.lire_patients(config), None)
             except Exception as erreur:  # affichée à l'utilisateur
-                self.lu.emit(generation, None, erreur)
+                resultat = (None, erreur)
+            try:
+                self.lu.emit(generation, *resultat)
+            except (RuntimeError, TypeError):
+                pass  # fenêtre fermée pendant la lecture
 
         threading.Thread(target=lire, daemon=True).start()
 
@@ -490,6 +511,8 @@ class Fenetre(QWidget):
                    "fait": (faits, VERT if faits else DOUX), "tous": (len(visibles), DOUX)}
         for i, (cle, titre) in enumerate(FILTRES):
             self.navigation.item(i).setData(Qt.UserRole, (cle, titre, "", *nombres[cle]))
+        # la console ne reçoit que les examens non terminés de ce poste
+        self.dicom.patients = [p for k, p in visibles.items() if k not in self.faits]
         self.montrer_fiche()
 
     def montrer_fiche(self):
@@ -680,6 +703,9 @@ class Fenetre(QWidget):
 
     def changer_config(self, nouveau):
         self.ecrire_config(nouveau)
+        cles = [k for k in nouveau if k.startswith("dicom_")]
+        if any(nouveau[k] != self.config_app.get(k) for k in cles) or not self.dicom.actif:
+            self.dicom.demarrer(nouveau)
         self.config_app, self.connus, self.patients = nouveau, None, {}
         self.connexion_retablie()
         self.heure_succes = None
@@ -687,6 +713,7 @@ class Fenetre(QWidget):
         self.afficher()
         self.minuterie.stop()
         self.surveiller()
+        self.montrer_etat()
 
     def parametres(self):
         empreinte = self.config_app["mot_de_passe_parametres"]

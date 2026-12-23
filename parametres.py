@@ -2,12 +2,13 @@
 import sys
 import threading
 
-from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QIntValidator, QPainter, QPen
+from PySide6.QtCore import QRegularExpression, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QIntValidator, QPainter, QPen, QRegularExpressionValidator
 from PySide6.QtWidgets import (QButtonGroup, QComboBox, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QLabel, QLineEdit, QPlainTextEdit, QPushButton, QScrollArea, QSlider, QSpinBox,
                                QStackedWidget, QVBoxLayout, QWidget)
 
+import dicom_worklist as dicom
 import securite
 import sons
 import worklist_patients as base
@@ -90,6 +91,7 @@ class Choix(QPushButton):
 
 class Parametres(QDialog):
     teste = Signal(int, object, object)  # numéro du test, résultat, erreur
+    echo_fini = Signal(object, str, bool)  # étiquette, message, réussi
 
     def __init__(self, fenetre):
         super().__init__(fenetre)
@@ -105,6 +107,7 @@ class Parametres(QDialog):
         self.page_source()
         self.page_colonnes()
         self.page_poste()
+        self.page_dicom()
         self.page_alertes()
         self.page_securite()
         self.navigation.currentRowChanged.connect(self.pages.setCurrentIndex)
@@ -122,6 +125,7 @@ class Parametres(QDialog):
         tout.addWidget(self.pied())
 
         self.teste.connect(self.montrer_test)
+        self.echo_fini.connect(self.montrer_echo)
         self.initial = self.saisie()
         self.verifier()
         horloge = QTimer(self, timeout=self.montrer_etat)
@@ -342,6 +346,137 @@ class Parametres(QDialog):
         v.addWidget(cadre)
         v.addStretch()
 
+    def port(self, cle):
+        w = self.saisie_texte(cle, "104")
+        w.setValidator(QIntValidator(1, 65535, w))
+        w.setFixedWidth(110)
+        return w
+
+    def aet(self, cle, exemple=""):
+        w = self.saisie_texte(cle, exemple)
+        w.setValidator(QRegularExpressionValidator(QRegularExpression(r"[A-Za-z0-9 _.\-]{0,16}"), w))
+        w.textEdited.connect(lambda texte, x=w: x.setText(texte.upper()))
+        return w
+
+    def page_dicom(self):
+        c = self.config
+        v = self.page("dicom", "DICOM", "Option : la console interroge ce poste et reçoit directement la liste des patients.")
+        cadre, s = self.section("Serveur worklist de ce poste")
+        self.ligne(s, "Activer le serveur worklist", self.champ("dicom_actif", Interrupteur(bool(c["dicom_actif"]))),
+                   "Modality Worklist (C-FIND). Désactivé, l'application fonctionne comme avant.")
+        self.ligne(s, "AE Title", self.aet("dicom_aet", "WORKLIST"), "16 caractères au plus, en majuscules")
+        ip = [("0.0.0.0", "Toutes les cartes réseau")] + [(a, a) for a in dicom.adresses_locales()]
+        self.ligne(s, "Adresse IP d'écoute", self.champ("dicom_ip", Liste(ip, c["dicom_ip"])))
+        self.ligne(s, "Port", self.port("dicom_port"), "104 est le port DICOM habituel")
+        self.ligne(s, "Modalité", self.champ("dicom_modalite", Liste(dicom.MODALITES, c["dicom_modalite"])),
+                   "Envoyée dans chaque examen de la liste")
+        self.ligne(s, "Jeu de caractères", self.champ("dicom_caracteres", Liste(dicom.CARACTERES, c["dicom_caracteres"])))
+        v.addWidget(cadre)
+
+        cadre, s = self.section("À déclarer dans la console")
+        s.setContentsMargins(20, 6, 20, 16)
+        self.declaration = QGridLayout()
+        self.declaration.setHorizontalSpacing(28)
+        self.declaration.setVerticalSpacing(4)
+        self.valeurs_declaration = []
+        for j, titre in enumerate(("AE Title", "Adresse IP", "Port")):
+            self.declaration.addWidget(libelle(titre, "doux", False), 0, j)
+            valeur = libelle("", "grand")
+            self.valeurs_declaration.append(valeur)
+            self.declaration.addWidget(valeur, 1, j)
+        self.declaration.setColumnStretch(3, 1)
+        s.addLayout(self.declaration)
+        s.addSpacing(10)
+        h = QHBoxLayout()
+        self.etat_dicom = libelle("", "doux")
+        h.addWidget(self.etat_dicom, 1)
+        self.bouton_poste = bouton("Tester ce poste", self.tester_poste)
+        h.addWidget(self.bouton_poste, 0, Qt.AlignVCenter)
+        s.addLayout(h)
+        v.addWidget(cadre)
+
+        cadre, s = self.section("Console d'imagerie")
+        self.ligne(s, "AE Title de la console", self.aet("dicom_console_aet", "FUJI_CR"))
+        self.ligne(s, "Adresse IP et port", self.avec_boutons(self.saisie_texte("dicom_console_ip", "192.168.1.20"),
+                                                               self.port("dicom_console_port")))
+        self.ligne(s, "Accepter uniquement cette console", self.champ("dicom_restreindre",
+                   Interrupteur(bool(c["dicom_restreindre"]))), "Refuse les autres appareils (AE Title et IP)")
+        h = QHBoxLayout()
+        h.setContentsMargins(0, 4, 0, 14)
+        self.resultat_console = libelle("Vérifiez que la console répond (C-ECHO).", "doux")
+        h.addWidget(self.resultat_console, 1)
+        self.bouton_console = bouton("Tester la console", self.tester_console)
+        h.addWidget(self.bouton_console, 0, Qt.AlignVCenter)
+        s.addLayout(h)
+        v.addWidget(cadre)
+        v.addStretch()
+
+    def tester_console(self):
+        n = self.saisie()
+        if not n["dicom_console_ip"] or not n["dicom_console_port"]:
+            self.montrer_echo(self.resultat_console, "Indiquez l'adresse IP et le port de la console.", False)
+            return
+        self.lancer_echo(self.resultat_console, self.bouton_console, n["dicom_aet"], n["dicom_console_aet"],
+                         n["dicom_console_ip"], n["dicom_console_port"])
+
+    def tester_poste(self):
+        serveur = self.fenetre.dicom
+        if not serveur.actif:
+            self.montrer_echo(self.etat_dicom, "Le serveur n'est pas démarré : activez-le puis enregistrez.", False)
+            return
+        c = serveur.config
+        ip = "127.0.0.1" if c["dicom_ip"] == "0.0.0.0" else c["dicom_ip"]
+        self.lancer_echo(self.etat_dicom, self.bouton_poste, c["dicom_console_aet"] or "TEST", c["dicom_aet"], ip,
+                         c["dicom_port"])
+
+    def lancer_echo(self, etiquette, bouton_test, local, distant, ip, port):
+        bouton_test.setEnabled(False)
+        etiquette.setStyleSheet("")
+        etiquette.setText("Test en cours…")
+
+        def faire():
+            try:
+                dicom.echo(local, distant, ip, port)
+                message, ok = f"{distant or ip} répond correctement ({ip}:{port}).", True
+            except Exception as erreur:  # affichée dans la page
+                message, ok = f"Échec : {erreur}", False
+            try:
+                self.echo_fini.emit((etiquette, bouton_test), message, ok)
+            except RuntimeError:
+                pass  # fenêtre fermée pendant le test
+
+        threading.Thread(target=faire, daemon=True).start()
+
+    def montrer_echo(self, cible, message, ok):
+        etiquette, bouton_test = cible if isinstance(cible, tuple) else (cible, None)
+        if bouton_test is not None:
+            bouton_test.setEnabled(True)
+        etiquette.setStyleSheet(f"color: {VERT if ok else ROUGE}; font-weight: 600;")
+        etiquette.setText(message)
+        if etiquette is self.etat_dicom:
+            self.pause_etat = 8  # laisse le résultat visible quelques secondes
+
+    def montrer_dicom(self):
+        n = self.saisie()
+        ip = n["dicom_ip"] if n["dicom_ip"] != "0.0.0.0" else (", ".join(dicom.adresses_locales()) or "IP de ce poste")
+        for label, valeur in zip(self.valeurs_declaration, (n["dicom_aet"] or "–", ip, n["dicom_port"] or "–")):
+            label.setText(valeur)
+        if getattr(self, "pause_etat", 0) > 0:
+            self.pause_etat -= 1
+            return
+        serveur = self.fenetre.dicom
+        if serveur.erreur:
+            texte, couleur = f"Serveur arrêté : {serveur.erreur}", ROUGE
+        elif serveur.actif:
+            texte, couleur = f"Serveur actif, {len(serveur.patients)} examens proposés.", VERT
+            if serveur.derniere:
+                heure, aet, adresse, nombre = serveur.derniere
+                texte += f"\nDernière interrogation à {heure} par {aet} ({adresse}) : {nombre} envoyés."
+        else:
+            texte, couleur = "Serveur désactivé.", DOUX
+        self.etat_dicom.setStyleSheet(f"color: {couleur};")
+        self.etat_dicom.setText(texte)
+
     def page_alertes(self):
         c = self.config
         v = self.page("alertes", "Alertes", "Signalement des nouveaux patients et des urgences.")
@@ -445,6 +580,8 @@ class Parametres(QDialog):
                 nouveau[cle] = w.text()
         nouveau["source"] = next((k for k, w in self.choix.items() if w.isChecked()), self.config["source"])
         nouveau["colonnes"] = {k: w.text().strip() for k, w in self.colonnes.items()}
+        for cle in ("dicom_aet", "dicom_console_aet", "dicom_console_ip"):
+            nouveau[cle] = nouveau[cle].strip().upper()
         return nouveau
 
     def verifier(self):
@@ -461,6 +598,8 @@ class Parametres(QDialog):
         ecran, son = n["notifications"], n["son"]
         resumes = (source, f"{absentes} à compléter" if absentes else "Complète",
                    f"{n['service'] or 'Service'}, {n['salle'].strip() or 'toutes les salles'}",
+                   f"{n['dicom_aet'] or 'AE Title à définir'}, port {n['dicom_port'] or '?'}" if n["dicom_actif"]
+                   else "Désactivé",
                    "Écran et son" if ecran and son else "Écran seul" if ecran else "Désactivées",
                    "Protégé" if self.protege.isChecked() else "Sans mot de passe")
         for i, resume in enumerate(resumes):
@@ -494,6 +633,7 @@ class Parametres(QDialog):
         self.avis.setText(message)
 
     def montrer_etat(self):
+        self.montrer_dicom()
         message, couleur = self.fenetre.etat_connexion()
         self.etat.setStyleSheet(f"color: {couleur}; font-weight: 600;")
         self.etat.setText(message)
@@ -562,11 +702,20 @@ class Parametres(QDialog):
             n["mot_de_passe_parametres"] = ""
         elif self.mdp.text() or self.mdp2.text() or not self.config["mot_de_passe_parametres"]:
             if not self.mdp.text() or self.mdp.text() != self.mdp2.text():
-                self.navigation.setCurrentRow(4)
+                self.navigation.setCurrentRow(5)
                 self.avertir("Saisissez un mot de passe" if not self.mdp.text()
                              else "Les deux mots de passe sont différents", ROUGE)
                 return
             n["mot_de_passe_parametres"] = securite.hacher(self.mdp.text())
+        if n["dicom_actif"]:
+            probleme = ("Indiquez l'AE Title du serveur" if not n["dicom_aet"]
+                        else "Indiquez le port du serveur" if not n["dicom_port"]
+                        else "Indiquez l'AE Title ou l'IP de la console à accepter"
+                        if n["dicom_restreindre"] and not (n["dicom_console_aet"] or n["dicom_console_ip"]) else "")
+            if probleme:
+                self.navigation.setCurrentRow(3)
+                self.avertir(probleme, ROUGE)
+                return
         if not all(n["colonnes"][x] for x in ("id", "nom", "prenom")):
             self.navigation.setCurrentRow(1)
             self.avertir("Complétez les colonnes obligatoires", ROUGE)

@@ -1,4 +1,5 @@
 PySide6
+pynetdicom         # serveur worklist DICOM (option)
 # Selon la base du dossier médical :
 pymysql            # MySQL / MariaDB
 # psycopg2-binary  # PostgreSQL
